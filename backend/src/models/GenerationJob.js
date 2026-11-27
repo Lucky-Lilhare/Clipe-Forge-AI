@@ -1,0 +1,96 @@
+import mongoose from 'mongoose';
+
+const generationJobSchema = new mongoose.Schema(
+  {
+    jobId: { type: String, required: true, unique: true, index: true },
+    status: {
+      type: String,
+      enum: ['queued', 'processing', 'completed', 'failed', 'cancelled'],
+      default: 'queued',
+      index: true,
+    },
+    progress: { type: Number, min: 0, max: 100, default: 0 },
+    stage: {
+      type: String,
+      enum: [
+        'queued',
+        'resolving_source',
+        'probing_video',
+        'extracting_audio',
+        'detecting_speech',
+        'transcribing',
+        'selecting_highlight',
+        'selecting_highlights',
+        'extracting_clip',
+        'generating_captions',
+        'burning_captions',
+        'processing_clip_1',
+        'processing_clip_2',
+        'processing_clip_3',
+        'processing_clip_4',
+        'processing_clip_5',
+        'processing_clip_6',
+        'processing_clip_7',
+        'processing_clip_8',
+        'processing_clip_9',
+        'processing_clip_10',
+        'processing_clip_11',
+        'processing_clip_12',
+        'processing_clip_13',
+        'processing_clip_14',
+        'processing_clip_15',
+        'finalizing',
+        'completed',
+        'failed',
+        'cancelled',
+      ],
+      default: 'queued',
+    },
+    message: { type: String, default: 'Your video is queued...' },
+    clipId: { type: String, default: null, index: true },
+    parentClipId: { type: String, default: null, index: true },
+    requestedClipCount: { type: Number, default: 1 },
+    completedClipCount: { type: Number, default: 0 },
+    failedClipCount: { type: Number, default: 0 },
+    clipIds: { type: [String], default: [] },
+    selectedCandidates: { type: [mongoose.Schema.Types.Mixed], default: [] },
+    failedClips: { type: [mongoose.Schema.Types.Mixed], default: [] },
+    partialFailure: { type: Boolean, default: false },
+    availabilityNote: { type: String, default: null },
+    sourceId: { type: String, default: null },
+    sourceType: { type: String, default: null },
+    jobType: {
+      type: String,
+      enum: ['generate', 'regenerate'],
+      default: 'generate',
+    },
+    requestId: { type: String, default: null, index: true },
+    requestPayload: { type: mongoose.Schema.Types.Mixed, default: null },
+    attempt: { type: Number, default: 0 },
+    maxAttempts: { type: Number, default: 2 },
+    workerId: { type: String, default: null },
+    startedAt: { type: Date, default: null },
+    lastHeartbeatAt: { type: Date, default: null, index: true },
+    failedAt: { type: Date, default: null },
+    cancelledAt: { type: Date, default: null },
+    errorCode: { type: String, default: null },
+    errorMessage: { type: String, default: null },
+    error: { type: String, default: null },
+    timings: { type: mongoose.Schema.Types.Mixed, default: null },
+    completedAt: { type: Date, default: null },
+    expiresAt: {
+      type: Date,
+      default: () => new Date(Date.now() + 60 * 60 * 1000),
+      index: true,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+generationJobSchema.index({ createdAt: -1 });
+
+export const GenerationJob =
+  mongoose.models.GenerationJob ||
+  mongoose.model('GenerationJob', generationJobSchema);
