@@ -451,9 +451,16 @@ async function runYtDlpDownload({
         return;
       }
       if (code !== 0) {
-        finishError(classifyYouTubeDownloadError(stderr || stdout));
-        return;
-      }
+        logger.error('yt-dlp download failed', {
+         exitCode: code,
+         stderr,
+         stdout,
+         youtubeUrl,
+       });
+
+      finishError(classifyYouTubeDownloadError(stderr || stdout));
+      return;
+}
       finishSuccess();
     });
   });
